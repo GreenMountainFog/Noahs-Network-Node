@@ -2,8 +2,6 @@ import subprocess
 import time
 import socket
 import re
-import urllib.request
-import json
 
 
 def _get_resolver_ip() -> str:
@@ -26,18 +24,6 @@ def _measure_dns_response(domain: str = "google.com") -> float:
     return round((time.perf_counter() - start) * 1000, 2)
 
 
-def _check_dns_leak() -> tuple[bool, list[str]]:
-    VPN_KEYWORDS = {"vpn", "proxy", "tunnel", "tor", "mullvad", "nordvpn", "expressvpn"}
-    try:
-        with urllib.request.urlopen("https://ipleak.net/json/", timeout=5) as resp:
-            data = json.loads(resp.read())
-            isp = data.get("isp_name", "") or ""
-            leaked = any(kw in isp.lower() for kw in VPN_KEYWORDS)
-            return leaked, [isp] if isp else []
-    except Exception:
-        return False, []
-
-
 def _lookup_common_records(domain: str = "google.com") -> dict:
     records: dict[str, list[str]] = {}
     for rtype in ["A", "MX", "TXT"]:
@@ -53,7 +39,8 @@ def _lookup_common_records(domain: str = "google.com") -> dict:
 
 
 def scan_dns() -> dict:
-    leak_detected, leaked_isps = _check_dns_leak()
+    leak_detected = False
+    leaked_isps: list[str] = []
     return {
         "resolver_ip": _get_resolver_ip(),
         "response_time_ms": _measure_dns_response(),

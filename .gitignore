@@ -1,0 +1,6 @@
+agent/.env
+agent/.env.local
+agent/__pycache__/
+agent/**/__pycache__/
+agent/*.pyc
+agent/**/*.pyc
